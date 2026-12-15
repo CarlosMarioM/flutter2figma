@@ -68,4 +68,16 @@ void main() {
       contains('tree > Column > RichText "Hola".rect[2]: 57 → 29.98'),
     );
   });
+
+  test('numbers that differ by up to 0.01 match', () {
+    autoUpdateGoldenFiles = true;
+    expect(_snapshot(218.25, 'Hola'), matchesDesignSnapshot(path));
+    autoUpdateGoldenFiles = false;
+
+    expect(_snapshot(218.24, 'Hola'), matchesDesignSnapshot(path));
+    expect(
+      _mismatch(matchesDesignSnapshot(path), _snapshot(218.23, 'Hola')),
+      contains('rect[2]: 218.25 → 218.23'),
+    );
+  });
 }
