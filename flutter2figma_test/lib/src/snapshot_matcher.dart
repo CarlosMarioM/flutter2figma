@@ -17,6 +17,11 @@ import 'package:flutter_test/flutter_test.dart';
 Matcher matchesDesignSnapshot(String path) => _SnapshotMatcher(path);
 
 const _maxDifferences = 20;
+
+/// Snapshots round to 0.01, and a value near a rounding boundary (218.245)
+/// can land on either side on another host. The epsilon absorbs the float
+/// error of the subtraction itself (218.25 - 218.24 = 0.010000000000019).
+const _tolerance = 0.01 + 1e-9;
 final _encoder = const JsonEncoder.withIndent('  ');
 
 class _SnapshotMatcher extends Matcher {
@@ -111,6 +116,10 @@ void _diff(Object? expected, Object? actual, String path, List<String> out) {
       } else {
         _diff(expected[i], actual[i], step, out);
       }
+    }
+  } else if (expected is num && actual is num) {
+    if ((expected - actual).abs() > _tolerance) {
+      out.add('$path: ${jsonEncode(expected)} → ${jsonEncode(actual)}');
     }
   } else if (expected != actual) {
     out.add('$path: ${jsonEncode(expected)} → ${jsonEncode(actual)}');
