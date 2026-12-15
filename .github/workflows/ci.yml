@@ -31,15 +31,20 @@ jobs:
           dart pub get
           (cd example && flutter pub get)
           (cd showcase && flutter pub get)
+          (cd flutter2figma_test && flutter pub get)
 
       - name: Format
-        run: dart format --output=none --set-exit-if-changed lib bin test
+        run: dart format --output=none --set-exit-if-changed lib bin test tool flutter2figma_test
 
       - name: Analyze
         run: dart analyze --fatal-infos
 
       - name: Test
         run: dart test
+
+      - name: Test API (flutter2figma_test)
+        working-directory: flutter2figma_test
+        run: flutter test
 
       - name: Theme ground truth (Flutter resolves the example's theme)
         working-directory: example

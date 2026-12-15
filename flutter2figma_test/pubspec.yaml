@@ -1,0 +1,21 @@
+name: flutter2figma_test
+description: >-
+  (Beta) Structural golden tests for Flutter: record a widget tree as
+  flutter2figma's runtime capture sees it and compare it with a JSON snapshot.
+version: 0.1.0-dev
+repository: https://github.com/CarlosMarioM/flutter2figma/tree/main/flutter2figma_test
+issue_tracker: https://github.com/CarlosMarioM/flutter2figma/issues
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.41.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+
+dev_dependencies:
+  lints: ^6.0.0

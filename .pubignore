@@ -18,3 +18,4 @@ example/pubspec.lock
 
 # Stress-test app, repository only.
 showcase/
+flutter2figma_test/
