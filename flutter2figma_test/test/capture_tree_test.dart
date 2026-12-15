@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter2figma_test/flutter2figma_test.dart';
@@ -71,5 +72,26 @@ void main() {
     );
 
     expect(after, isNot(before));
+  });
+
+  testWidgets('a capture matches the snapshot it wrote', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('capture_tree_test');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final path = '${dir.path}/app.json';
+
+    await tester.pumpWidget(_app());
+    autoUpdateGoldenFiles = true;
+    expect(
+      await captureTree(tester, find.byType(MaterialApp)),
+      matchesDesignSnapshot(path),
+    );
+    autoUpdateGoldenFiles = false;
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(_app());
+    expect(
+      await captureTree(tester, find.byType(MaterialApp)),
+      matchesDesignSnapshot(path),
+    );
   });
 }

@@ -1,5 +1,16 @@
 ## Unreleased
 
+### Structural goldens (`flutter2figma_test`)
+- New Flutter package in this repository, `flutter2figma_test`:
+  `captureTree(tester, finder)` records a mounted widget tree as runtime
+  capture does, and `matchesDesignSnapshot(path)` compares it with a JSON
+  golden (`--update-goldens` writes it). A mismatch names the node and the
+  value: `Column > RichText "Hola".rect[2]: 57 → 29.98`.
+- The runtime recorder is now real Dart code in that package, checked by
+  the analyzer; the CLI embeds it (`dart run tool/embed_recorder.dart`) and
+  a test fails when the embedded copy is out of date. Runtime exports are
+  unchanged.
+
 ### Improvements
 - The summary groups screens that fell back to static export by cause
   (constructor arguments, startup failure, missing Navigator, plugin,
