@@ -1079,7 +1079,7 @@ Future<void> _decodeImages(t.WidgetTester tester) async {
       final widget = element.widget as f.Image;
       try {
         await f
-            .precacheImage(widget.image, element)
+            .precacheImage(widget.image, element, onError: (_, _) {})
             .timeout(const Duration(seconds: 5));
       } catch (_) {
         // Network images fail in tests; they stay empty.

@@ -94,4 +94,23 @@ void main() {
       matchesDesignSnapshot(path),
     );
   });
+
+  testWidgets('a network image that fails to load does not fail the test', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Image.network(
+            'https://example.invalid/avatar.png',
+            errorBuilder: (_, _, _) => const SizedBox(width: 40, height: 40),
+          ),
+        ),
+      ),
+    );
+
+    final snapshot = await captureTree(tester, find.byType(MaterialApp));
+
+    expect(snapshot['tree'], isNotEmpty);
+  });
 }
