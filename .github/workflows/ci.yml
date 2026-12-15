@@ -42,6 +42,10 @@ jobs:
       - name: Test
         run: dart test
 
+      - name: Test API (flutter2figma_test)
+        working-directory: flutter2figma_test
+        run: flutter test
+
       - name: Theme ground truth (Flutter resolves the example's theme)
         working-directory: example
         run: flutter test

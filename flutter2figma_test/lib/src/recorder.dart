@@ -2054,15 +2054,23 @@ class _Contour {
 // END embedded
 
 /// Records the render tree under [finder] as flutter2figma's runtime
-/// capture does: frames, text, vectors and images with their exact
-/// positions, relative to the finder's box.
+/// capture does: frames, text, vectors and images with their positions in
+/// the view, in a form that only changes when the UI does.
 Future<Map<String, Object?>> captureTree(
   t.WidgetTester tester,
   t.Finder finder,
 ) async {
   final box = tester.renderObject<r.RenderBox>(finder);
   final view = tester.binding.renderViews.first;
-  await tester.runAsync(_loadFonts);
+  if (_loadedFamilies.isEmpty) {
+    await tester.runAsync(_loadFonts);
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      s.SystemChannels.system.name,
+      s.SystemChannels.system.codec.encodeMessage({'type': 'fontsChange'}),
+      (_) {},
+    );
+    await _settle(tester);
+  }
   if (await tester.runAsync(() => _loadMissingFamilies(view)) ?? false) {
     await _settle(tester);
   }
@@ -2082,10 +2090,39 @@ Future<Map<String, Object?>> captureTree(
   return _snapshot(tree, images);
 }
 
-/// The stable form of a recorded [tree], written as a golden file.
+/// The stable form of a recorded [tree]: keys sorted, numbers rounded to
+/// 0.01 logical pixels, and image ids (which follow paint order) replaced
+/// by the image's pixel size. Pixels themselves are left out: they differ
+/// between hosts, and a structural golden must not.
 Map<String, Object?> _snapshot(
   List<Map<String, Object?>> tree,
   Map<String, Uint8List> images,
 ) {
-  throw UnimplementedError();
+  Object? stable(Object? value, [String? key]) => switch (value) {
+    String id when key == 'image' => _pngSize(images[id]),
+    double v => _round(v),
+    Map<String, Object?> m => {
+      for (final k in m.keys.toList()..sort()) k: stable(m[k], k),
+    },
+    List<Object?> l => [for (final v in l) stable(v)],
+    _ => value,
+  };
+  return {
+    'format': 'flutter2figma/snapshot',
+    'version': 1,
+    'tree': stable(tree),
+  };
+}
+
+num _round(double v) {
+  final rounded = (v * 100).roundToDouble() / 100;
+  if (rounded == 0) return 0;
+  return rounded == rounded.truncateToDouble() ? rounded.toInt() : rounded;
+}
+
+/// `[width, height]` from a PNG's IHDR chunk.
+List<int>? _pngSize(Uint8List? png) {
+  if (png == null || png.length < 24) return null;
+  final data = ByteData.sublistView(png);
+  return [data.getUint32(16), data.getUint32(20)];
 }

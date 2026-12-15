@@ -1,0 +1,75 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter2figma_test/flutter2figma_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _Dot extends CustomPainter {
+  const _Dot();
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawCircle(
+    size.center(Offset.zero),
+    size.shortestSide / 3,
+    Paint()..color = const Color(0xFFE53935),
+  );
+
+  @override
+  bool shouldRepaint(_Dot oldDelegate) => false;
+}
+
+Widget _app() => MaterialApp(
+  home: Scaffold(
+    body: Padding(
+      padding: const EdgeInsets.fromLTRB(12, 80.333333, 12, 0),
+      child: Column(
+        children: [
+          Container(
+            height: 48,
+            color: const Color(0xFF1E88E5),
+            child: const Text('Hola'),
+          ),
+          const SizedBox(
+            width: 30,
+            height: 30,
+            child: CustomPaint(painter: _Dot()),
+          ),
+        ],
+      ),
+    ),
+  ),
+);
+
+void main() {
+  testWidgets('two captures of the same UI are the same JSON', (tester) async {
+    await tester.pumpWidget(_app());
+    final first = jsonEncode(
+      await captureTree(tester, find.byType(MaterialApp)),
+    );
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(_app());
+    final second = jsonEncode(
+      await captureTree(tester, find.byType(MaterialApp)),
+    );
+
+    expect(second, first);
+    expect(first, contains('"Hola"'));
+    expect(first, isNot(contains('80.333333')));
+    expect(first, isNot(matches(RegExp(r'"img\d+"'))));
+  });
+
+  testWidgets('a UI change changes the JSON', (tester) async {
+    await tester.pumpWidget(_app());
+    final before = jsonEncode(
+      await captureTree(tester, find.byType(MaterialApp)),
+    );
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: Text('Adiós'))),
+    );
+    final after = jsonEncode(
+      await captureTree(tester, find.byType(MaterialApp)),
+    );
+
+    expect(after, isNot(before));
+  });
+}
