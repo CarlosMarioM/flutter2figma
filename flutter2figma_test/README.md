@@ -37,14 +37,12 @@ A change that only shows in pixels: a painter that draws a different
 picture at the same size, or an image asset swapped for another of the same
 size.
 
-## Status
-
-Beta, in this repository only (not on pub.dev yet). Depend on it by git:
+## Install
 
 ```yaml
 dev_dependencies:
-  flutter2figma_test:
-    git:
-      url: https://github.com/CarlosMarioM/flutter2figma.git
-      path: flutter2figma_test
+  flutter2figma_test: ^0.1.0
 ```
+
+Beta: the snapshot format may change between minor versions while in `0.x`;
+regenerate the goldens with `--update-goldens` after an upgrade.
