@@ -141,3 +141,15 @@ on the GitHub release, and later Figma Community). Both are cut from the same
 - **Automated publishing failed:** the workflow log says why (most often the
   tag doesn't match `v{{version}}`, or the version in `pubspec.yaml` wasn't
   bumped). Fix forward with a new patch version.
+
+## flutter2figma_test
+
+The Flutter test package in `flutter2figma_test/` has its own version and
+changelog, and is published on its own tag:
+
+1. Set `version:` in `flutter2figma_test/pubspec.yaml` and add the entry to
+   `flutter2figma_test/CHANGELOG.md`.
+2. From `flutter2figma_test/`: `flutter pub publish --dry-run`.
+3. Tag and push: `git tag flutter2figma_test-vX.Y.Z && git push origin flutter2figma_test-vX.Y.Z`.
+   `publish_test.yml` publishes it (the first version is published by hand,
+   see the comment at the top of that workflow).
